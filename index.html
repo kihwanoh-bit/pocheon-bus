@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>포천 버스 시간표</title>
-<meta name="description" content="포천↔동서울 시외버스, 포천↔잠실 3006번, 포천↔인천공항 7600번의 다음 출발 시각과 남은 시간을 바로 보여 드려요.">
+<meta name="description" content="포천↔동서울 시외버스, 포천↔잠실 3006번, 포천↔강남 1403번, 포천↔인천공항 7600번의 다음 출발 시각과 남은 시간을 바로 보여 드려요.">
 <meta name="theme-color" content="#1e3a8a">
 <meta name="color-scheme" content="light dark">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -155,7 +155,7 @@ footer{text-align:center;color:var(--sub);font-size:13px;margin-top:6px}
 <div class="wrap">
   <header class="hero">
     <h1>🚌 포천 <span class="em">버스</span> 시간표</h1>
-    <p>동서울, 잠실, 인천공항 가는 다음 버스와 남은 시간이 바로 나와요.</p>
+    <p>동서울, 잠실, 강남, 인천공항 가는 다음 버스와 남은 시간이 바로 나와요.</p>
     <span class="now" id="nowChip">--</span>
   </header>
 
@@ -187,6 +187,8 @@ footer{text-align:center;color:var(--sub);font-size:13px;margin-top:6px}
       <button class="btn" data-dir="d2p">동서울→포천<small>시외버스</small></button>
       <button class="btn" data-dir="p2j">포천→잠실<small>3006번</small></button>
       <button class="btn" data-dir="j2p">잠실→포천<small>3006번</small></button>
+      <button class="btn" data-dir="p2g">포천→강남<small>1403번</small></button>
+      <button class="btn" data-dir="g2p">강남→포천<small>1403번</small></button>
       <button class="btn" data-dir="p2a">포천→인천공항<small>7600번</small></button>
       <button class="btn" data-dir="a2p">인천공항→포천<small>7600번</small></button>
     </div>
@@ -239,7 +241,7 @@ footer{text-align:center;color:var(--sub);font-size:13px;margin-top:6px}
   <section class="card src">
     <h2>출처</h2>
     <div id="srcs"></div>
-    <p class="caveat">시외버스와 3006번은 2026년 10월 23일, 7600번은 쌤이 보내 주신 정류소별 시간표(2026년 11월 18일)로 확인한 시간이에요. 시간은 바뀔 수 있으니 명절과 공휴일에는 터미널에 꼭 확인하세요. 일부 안내 앱은 포천→인천공항 T1 도착을 이 시간표보다 2분 늦게 표기하기도 해요.</p>
+    <p class="caveat">시외버스와 3006번은 2026년 10월 23일, 1403번은 포천시청 광역버스 시간표(2026년 9월 1일 기준), 7600번은 쌤이 보내 주신 정류소별 시간표(2026년 11월 18일)로 확인한 시간이에요. 시간은 바뀔 수 있으니 명절과 공휴일에는 터미널에 꼭 확인하세요. 일부 안내 앱은 포천→인천공항 T1 도착을 이 시간표보다 2분 늦게 표기하기도 해요.</p>
   </section>
 
   <footer>로돌이 만든 포천 버스 시간표 · 시각은 한국 시간 기준이에요</footer>
@@ -274,6 +276,21 @@ function kstNow(ms){
 function autoDay(dow){ return dow === 0 ? "hol" : "wk"; }
 function is3006(dir){ return dir === "p2j" || dir === "j2p"; }
 function is7600(dir){ return dir === "p2a" || dir === "a2p"; }
+function is1403(dir){ return dir === "p2g" || dir === "g2p"; }
+
+/* 1403 시간표: 포천시청 「포천시 광역버스 시간표(2026. 9. 1.)」 1403번 PDF.
+   칸이 경복대 / 고속터미널 번갈아 있어, 홀수 칸은 경복대 출발, 짝수 칸은 고속터미널 출발 */
+const P2G_WK = "05:00,05:35,06:10,06:40,07:05,07:30,08:00,08:30,09:00,09:30,10:05,10:40,11:10,11:40,12:10,12:40,13:10,13:40,14:10,14:40,15:10,15:40,16:10,16:40,17:10,17:40,18:10,18:40,19:10,19:40,20:15,20:50,21:25,22:00";
+const G2P_WK = "06:50,07:25,08:10,08:40,09:05,09:30,10:00,10:30,11:00,11:30,12:05,12:40,13:10,13:40,14:10,14:40,15:10,15:40,16:10,16:40,17:10,17:40,18:10,18:40,19:10,19:40,20:10,20:40,21:10,21:40,22:10,22:40,23:15,23:50";
+const P2G_HOL = "05:00,05:40,06:20,07:00,07:40,08:10,08:45,09:20,10:00,10:40,11:20,12:00,12:40,13:15,13:50,14:25,15:00,15:35,16:10,16:45,17:20,17:55,18:30,19:05,19:40,20:15,20:50,21:25,22:00";
+const G2P_HOL = "06:50,07:35,08:20,09:00,09:40,10:10,10:45,11:20,12:00,12:40,13:20,14:00,14:40,15:15,15:50,16:25,17:00,17:35,18:10,18:45,19:20,19:55,20:30,21:05,21:40,22:15,22:50,23:20,23:50";
+/* 1403은 토요일이 토·일·공휴일 시간표 */
+function autoDay1403(dow){ return (dow === 0 || dow === 6) ? "hol" : "wk"; }
+function day1403(day, dow, manual){
+  if (manual) return day;
+  if (day === "hol") return "hol";
+  return dow === 6 ? "hol" : "wk";
+}
 
 /* 7600 정류소별 시각: 쌤이 보내 주신 시간표 사진(2026-11-18) */
 var B7600_STOPS_TO = [
@@ -355,6 +372,8 @@ function busesFor(dir, day, stop){
   if (dir === "d2p") return list(D2P, ["10:50","16:10"]);
   if (dir === "p2j") return list(day === "wk" ? P2J_WK : P2J_HOL);
   if (dir === "j2p") return list(day === "wk" ? J2P_WK : J2P_HOL);
+  if (dir === "p2g") return list(day === "wk" ? P2G_WK : P2G_HOL);
+  if (dir === "g2p") return list(day === "wk" ? G2P_WK : G2P_HOL);
   if (is7600(dir)){
     var tab = b7600Table(dir);
     var sid = (stop && tab[stop]) ? stop : b7600DefaultStop(dir);
@@ -374,7 +393,7 @@ function compute(dir, day, now, stop){
     // after midnight (00:00-03:59) the next 3006 service day is the current calendar day
     var early = now.min < 240;
     var tdow = early ? now.dow : (now.dow+1)%7;
-    tomorrowFirst = is3006(dir) ? busesFor(dir, autoDay(tdow), stop)[0].t : buses[0].t;
+    tomorrowFirst = is3006(dir) ? busesFor(dir, autoDay(tdow), stop)[0].t : (is1403(dir) ? busesFor(dir, autoDay1403(tdow), stop)[0].t : buses[0].t);
     firstLabel = early ? "오늘 첫차는 " : "내일 첫차는 ";
   }
   return {buses:buses, cur:cur, next3:next3, rest:rest, tomorrowFirst:tomorrowFirst, firstLabel:firstLabel,
@@ -383,9 +402,11 @@ function compute(dir, day, now, stop){
 /*LOGIC-END*/
 
 var NAMES={p2d:"포천 → 동서울", d2p:"동서울 → 포천", p2j:"포천 → 잠실 (3006)", j2p:"잠실 → 포천 (3006)",
-  p2a:"포천 → 인천공항 (7600)", a2p:"인천공항 → 포천 (7600)"};
+  p2a:"포천 → 인천공항 (7600)", a2p:"인천공항 → 포천 (7600)",
+  p2g:"포천 → 강남 (1403)", g2p:"강남 → 포천 (1403)"};
 var WHERE={p2d:"포천시외버스터미널(포천공영버스터미널)에서 타요", d2p:"동서울종합터미널(2호선 강변역)에서 타요",
-  p2j:"경복대 출발 시각이에요. 포천시청앞 정류장은 이보다 조금 뒤에 와요", j2p:"잠실광역환승센터 지하 21번 승강장에서 타요"};
+  p2j:"경복대 출발 시각이에요. 포천시청앞 정류장은 이보다 조금 뒤에 와요", j2p:"잠실광역환승센터 지하 21번 승강장에서 타요",
+  p2g:"경복대 출발 시각이에요. 포천시청앞 정류장은 이보다 조금 뒤에 와요", g2p:"서울고속버스터미널(강남, 반포역)에서 타요"};
 function whereText(dir, stop){
   if (!is7600(dir)) return WHERE[dir];
   var stops=b7600Stops(dir), s=null;
@@ -402,10 +423,12 @@ function whereText(dir, stop){
 var PHOTO={
   siwoe:{src:"siwoe.jpg", alt:"동서울터미널 17번 승강장의 경기고속 시외버스 (동서울↔포천)", cap:"동서울터미널의 경기고속 포천행 시외버스, 쌤이 직접 찍은 사진이에요."},
   b3006:{src:"bus3006.jpg", alt:"잠실광역환승센터에 선 3006번 버스 (경복대학교↔잠실광역환승센터)", cap:"3006번 버스, 잠실광역환승센터에서 쌤이 직접 찍은 사진이에요."},
+  b1403:{src:"bus1403.jpg", alt:"1403번 버스 (경복대 ↔ 서울고속터미널, 포천교통)", cap:"1403번 버스(경복대 ↔ 서울고속터미널), 쌤이 보내 주신 사진이에요."},
   b7600:{src:"bus7600.jpg", alt:"7600번 공항버스 (포천 TR ↔ 인천공항, 경기고속 KD 공항버스)", cap:"7600번 공항버스(포천 TR ↔ 인천공항), 쌤이 보내 주신 사진이에요."}
 };
 var FACTS={
   b3006:[["노선","경복대·포천캠퍼스입구 ↔ 잠실광역환승센터 (포천시청앞, 대진대, 송우리터미널 경유)"],["걸리는 시간","포천에서 잠실까지 약 1시간~1시간 10분"],["요금","성인 교통카드 3,200원 (경기도 직행좌석, 2025년 10월 25일부터)"],["운행회사","포천교통"],["배차","평일 10~20분, 일요일·공휴일 15~20분 간격"]],
+  b1403:[["노선","경복대·포천캠퍼스입구 ↔ 서울고속터미널(강남, 반포역) (포천시청앞, 대진대, 송우리 경유)"],["요금","성인 교통카드 3,200원 (경기도 직행좌석, 2025년 10월 25일부터)"],["운행회사","포천교통"],["시간표","평일 하루 34회, 토요일·일요일·공휴일 하루 29회"],["운행회사 전화","<a href=\"tel:031-531-8813\">031-531-8813</a>"]],
   siwoe:[["타는 곳","포천시외버스터미널 ↔ 동서울종합터미널"],["요금","성인 5,400원 (일반)"],["운행회사","경기고속"],["포천터미널 전화","<a href=\"tel:031-540-6470\">031-540-6470</a>"],["예매","티머니GO, 버스타고 앱"]],
   b7600:[["노선","동송터미널 ↔ 인천공항 T1·T2 (신철원, 영북면, 양문, 신북, 포천공영버스, 대진대, 송우리, 송양초, 이마트, 청구아파트, 만가대 경유)"],["요금","성인 17,300원 (우등)"],["걸리는 시간","포천공영버스 → T1 약 1시간 45분, T2 약 2시간 5분 / 공항 T2 → 포천공영버스 약 2시간 10분"],["운행","매일 하루 4회, 같은 시간표"],["운행회사","경기고속 (KD 공항버스)"],["포천터미널 전화","<a href=\"tel:031-540-6470\">031-540-6470</a>"]]
 };
@@ -417,6 +440,7 @@ var SOURCES=[
   ["포천 버스 3006 시간표","나무위키","2026-09-25","https://namu.wiki/w/%ED%8F%AC%EC%B2%9C%20%EB%B2%84%EC%8A%A4%203006"],
   ["포천시 버스운행 시간표 안내 (광역버스 2026. 9. 1.)","포천시청","","https://pocheon.go.kr/www/selectBbsNttList.do?bbsNo=191&key=4012"],
   ["경기 버스요금 인상 (직행좌석 3,200원)","동아일보","2025-10-22","https://www.donga.com/news/Economy/article/all/20251022/132611373/2"],
+  ["1403번 시간표 (포천시 광역버스 시간표 2026. 9. 1.)","포천시청","2026-03-31","https://pocheon.go.kr/www/selectBbsNttView.do?bbsNo=191&nttNo=557291&key=4012"],
   ["7600번 정류소별 시간표","쌤이 보내 주신 사진","2026-11-18",""],
   ["포천 → 인천공항2터미널 (교차 확인)","vocados","2026-11-18","https://vocados.github.io/%EC%8B%9C%EC%99%B8%EB%B2%84%EC%8A%A4/%ED%8F%AC%EC%B2%9C%20%EC%97%90%EC%84%9C%20%EC%9D%B8%EC%B2%9C%EA%B3%B5%ED%95%AD2%ED%84%B0%EB%AF%B8%EB%84%90%EA%B0%80%EB%8A%94%20%EC%8B%9C%EA%B0%84%ED%91%9C/"],
   ["인천공항2터미널 → 포천 (교차 확인)","vocados","2026-11-16","https://vocados.github.io/%EC%8B%9C%EC%99%B8%EB%B2%84%EC%8A%A4/%EC%9D%B8%EC%B2%9C%EA%B3%B5%ED%95%AD2%ED%84%B0%EB%AF%B8%EB%84%90%20%EC%97%90%EC%84%9C%20%ED%8F%AC%EC%B2%9C%EA%B0%80%EB%8A%94%20%EC%8B%9C%EA%B0%84%ED%91%9C/"]
@@ -450,23 +474,29 @@ function renderStops(dir, stop){
 function render(){
   var now=kstNow();
   if (now.dow !== state.lastDow){ state.lastDow=now.dow; if (!state.dayManual) state.day=autoDay(now.dow); }
-  var dir=state.dir, three=is3006(dir), air=is7600(dir), r=compute(dir, state.day, now, state.stop);
+  var dir=state.dir, three=is3006(dir), air=is7600(dir), gang=is1403(dir);
+  var dayUsed = gang ? day1403(state.day, now.dow, state.dayManual) : state.day;
+  var r=compute(dir, dayUsed, now, state.stop);
   $("nowChip").textContent="지금 "+now.label;
   document.querySelectorAll("#dirs .btn").forEach(function(b){ b.classList.toggle("on", b.dataset.dir===dir); b.setAttribute("aria-pressed", b.dataset.dir===dir); });
-  $("days").hidden=!three;
+  $("days").hidden=!(three||gang);
   $("stops").hidden=!air;
   if (air){
     $("dayHint").hidden=false;
     $("dayHint").textContent="7600번은 매일 같은 시간표예요. 타는 정류소를 누르면 그 시각으로 보여 드려요.";
     renderStops(dir, state.stop);
-  } else if (three){
+  } else if (three || gang){
     $("dayHint").hidden=true;
     $("dayHint").textContent="시외버스는 평일 기준 시간표예요.";
   } else {
     $("dayHint").hidden=false;
     $("dayHint").textContent="시외버스는 평일 기준 시간표예요.";
   }
-  document.querySelectorAll("#days .btn").forEach(function(b){ b.classList.toggle("on", b.dataset.day===state.day); b.setAttribute("aria-pressed", b.dataset.day===state.day); });
+  document.querySelectorAll("#days .btn").forEach(function(b){
+    b.textContent = gang ? (b.dataset.day==="wk" ? "평일" : "토요일·일요일·공휴일") : (b.dataset.day==="wk" ? "평일·토요일" : "일요일·공휴일");
+    var on = b.dataset.day===dayUsed;
+    b.classList.toggle("on", on); b.setAttribute("aria-pressed", on);
+  });
   $("nextTitle").textContent="다음 버스 · "+NAMES[dir];
   $("nowLine").textContent="지금 "+now.label+" 기준";
   if (r.next3.length){
@@ -477,7 +507,7 @@ function render(){
     $("next").innerHTML='<div class="done"><b>오늘 버스는 끝났어요.</b>'+r.firstLabel+r.tomorrowFirst+'예요.</div>';
   }
   $("where").textContent=whereText(dir, state.stop);
-  var p=air?PHOTO.b7600:(three?PHOTO.b3006:PHOTO.siwoe);
+  var p=air?PHOTO.b7600:(gang?PHOTO.b1403:(three?PHOTO.b3006:PHOTO.siwoe));
   if ($("photo").getAttribute("src")!==p.src) $("photo").setAttribute("src",p.src);
   $("photo").alt=p.alt; $("cap").textContent=p.cap;
   $("photo").classList.toggle("bus7600", air);
@@ -511,7 +541,7 @@ function render(){
     $("viaNote").hidden=!r.hasNotes;
     $("viaNote").textContent="(경유) 표시 차는 의정부·송우리·대진대를 거쳐 가서 더 오래 걸려요.";
   }
-  $("facts").innerHTML=(air?FACTS.b7600:(three?FACTS.b3006:FACTS.siwoe)).map(function(f){ return '<div><dt>'+f[0]+'</dt><dd>'+f[1]+'</dd></div>'; }).join("");
+  $("facts").innerHTML=(air?FACTS.b7600:(gang?FACTS.b1403:(three?FACTS.b3006:FACTS.siwoe))).map(function(f){ return '<div><dt>'+f[0]+'</dt><dd>'+f[1]+'</dd></div>'; }).join("");
 }
 
 $("dirs").addEventListener("click",function(e){ var b=e.target.closest("[data-dir]"); if(!b) return; state.dir=b.dataset.dir; if (is7600(state.dir)) state.stop=loadStop(state.dir); try{localStorage.setItem("pb_dir",state.dir);}catch(_){} render(); });

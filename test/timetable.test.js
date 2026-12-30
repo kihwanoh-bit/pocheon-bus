@@ -84,3 +84,30 @@ const p2d=L.compute("p2d","wk",now);
 a.strictEqual(p2d.next3[0].t, "09:10");
 
 console.log("timetable ok");
+
+// 1403 (포천시청 광역버스 시간표 2026. 9. 1.)
+const L3=new Function(src+";return {busesFor,day1403,autoDay1403,is1403,compute};")();
+a.strictEqual(L3.busesFor("p2g","wk").length, 34);
+a.strictEqual(L3.busesFor("g2p","wk").length, 34);
+a.strictEqual(L3.busesFor("p2g","hol").length, 29);
+a.strictEqual(L3.busesFor("g2p","hol").length, 29);
+a.strictEqual(L3.busesFor("p2g","wk").slice(-1)[0].t, "22:00");
+a.strictEqual(L3.busesFor("g2p","wk").slice(-1)[0].t, "23:50");
+a.strictEqual(L3.busesFor("g2p","hol")[1].t, "07:35");
+a.strictEqual(L3.day1403("wk", 6, false), "hol");
+a.strictEqual(L3.day1403("wk", 6, true), "wk");
+a.strictEqual(L3.day1403("wk", 3, false), "wk");
+a.strictEqual(L3.day1403("hol", 0, false), "hol");
+a.strictEqual(L3.autoDay1403(6), "hol");
+a.strictEqual(L3.autoDay1403(1), "wk");
+// Saturday 2027-01-02 09:10 KST: weekend table
+const sat=L.kstNow(Date.UTC(2027,0,2,0,10));
+a.strictEqual(L3.compute("p2g", L3.day1403("wk", sat.dow, false), sat).next3[0].t, "09:20");
+a.strictEqual(L3.compute("g2p", L3.day1403("wk", sat.dow, false), sat).next3[0].t, "09:40");
+// Wednesday 2026-12-30 09:10 KST: weekday table
+const wed=L.kstNow(Date.UTC(2026,11,30,0,10));
+a.strictEqual(L3.compute("p2g", L3.day1403("wk", wed.dow, false), wed).next3[0].t, "09:30");
+// Friday 2027-01-01 23:55 -> tomorrow Saturday first 강남 06:50 (same), Sunday 22:30 -> Monday first 05:00
+const fri=L.kstNow(Date.UTC(2027,0,1,14,55));
+a.strictEqual(L3.compute("p2g", "wk", fri).tomorrowFirst, "05:00");
+console.log("1403 ok");
